@@ -169,6 +169,25 @@ const predictionResource = (
     metrics: null,
     dataOrigin: "simulated",
     departureDataOrigin: "simulated",
+    minimumAchievement: state === "available" ? {
+      state: "available",
+      probability: 0.78,
+      probabilityPercent: 78,
+      finalMinimum: 20,
+      threshold: 0.5,
+      classification: "likely-to-reach",
+      classifierVersion: "t1403-v1",
+      metrics: null,
+    } : {
+      state: "minimum-unavailable",
+      probability: null,
+      probabilityPercent: null,
+      finalMinimum: null,
+      threshold: null,
+      classification: null,
+      classifierVersion: "t1403-v1",
+      metrics: null,
+    },
   },
   metadata: predictiveMeta,
   warnings: [],
@@ -226,6 +245,7 @@ describe("AnalyticsDepartureDetail T-817", () => {
     expect(screen.getByText("Total estimado al inicio")).toBeInTheDocument();
     expect(screen.getByText("Margen orientativo: entre 21 y 29 turistas")).toBeInTheDocument();
     expect(screen.getByText("Ocupación estimada: 83,33 %")).toBeInTheDocument();
+    expect(screen.getByText(/Probabilidad orientativa de alcanzar el mínimo: 78 %/)).toBeInTheDocument();
     expect(
       screen.getByLabelText("¿Qué significa el margen orientativo?"),
     ).toBeInTheDocument();
@@ -277,7 +297,7 @@ describe("AnalyticsDepartureDetail T-817", () => {
     const onClose = vi.fn();
     render(<AnalyticsDepartureDetail departureId={departureId} onClose={onClose} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Volver a salidas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar detalle" }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 

@@ -222,6 +222,26 @@ describe("AnalyticsFoundation T-816", () => {
     expect(fetchFilterCatalog).toHaveBeenCalledWith();
   });
 
+  it("opens the departure detail in a dialog and returns to the same list", async () => {
+    render(<AnalyticsFoundation />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Ver detalle de Uyuni cultural/ }),
+    );
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Detalle de salida" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar detalle" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText("Uyuni cultural")).toBeInTheDocument();
+  });
+
   it("validates and applies a complete departure date period", async () => {
     render(<AnalyticsFoundation />);
     await waitFor(() => expect(fetchSummary).toHaveBeenCalledTimes(1));

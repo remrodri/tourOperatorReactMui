@@ -15,9 +15,10 @@ describe("analytics presentation dictionary T-1103", () => {
       "PARTIAL_BUCKET: el primer intervalo no está completo.",
     );
 
-    expect(message?.title).toBe("El primer o último periodo está incompleto");
+    expect(message?.title).toBe("Este periodo tiene menos días que los demás");
     expect(JSON.stringify(message)).not.toContain("PARTIAL_BUCKET");
-    expect(message?.action).toContain("cautela");
+    expect(message?.description).toContain("Los datos son válidos");
+    expect(message?.action).toContain("promedio de turistas por día");
   });
 
   it("preserves useful counts while translating capacity warnings", () => {

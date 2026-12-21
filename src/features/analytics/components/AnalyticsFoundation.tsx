@@ -9,6 +9,8 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogContent,
   FormControl,
   InputLabel,
   MenuItem,
@@ -110,7 +112,7 @@ const MetricCard = ({
       backgroundColor:
         status === "warning"
           ? "rgba(255, 167, 38, 0.10)"
-          : "rgba(255, 255, 255, 0.05)",
+          : "rgba(92, 152, 154, 0.53)",
     }}
   >
     <Stack direction="row" justifyContent="space-between" alignItems="center">
@@ -187,15 +189,33 @@ const SummaryCards = ({ summary }: { summary: AnalyticsSummary }) => {
         />
         <MetricCard
           label="Cupos disponibles"
-          value={summary.availableSlots === null ? "Falta información" : analyticsNumberFormat.format(summary.availableSlots)}
+          value={
+            summary.availableSlots === null
+              ? "Falta información"
+              : analyticsNumberFormat.format(summary.availableSlots)
+          }
           helper={analyticsMetricHelp.availableSlots}
           status={summary.availableSlots === null ? "warning" : "default"}
         />
       </Box>
-      <Accordion disableGutters>
+      <Accordion
+        disableGutters
+        sx={{
+          "&.MuiAccordion-root": {
+            backgroundColor: "rgba(92, 152, 154, 0.6)",
+            // borderRadius: "16px",
+            boxShadow: "0 4px 10px rgba(0, 0, 0, 0.5)",
+            backdropFilter: "blur(10px)",
+            // border: "1px solid rgba(158, 118, 81, 0.7)",
+            // color: "black",
+          },
+        }}
+      >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Box>
-            <Typography variant="subtitle1">Información financiera secundaria</Typography>
+            <Typography variant="subtitle1">
+              Información financiera secundaria
+            </Typography>
             <Typography variant="caption" sx={{ opacity: 0.75 }}>
               Consulta importes, pagos, saldo y personas por reserva.
             </Typography>
@@ -217,11 +237,19 @@ const SummaryCards = ({ summary }: { summary: AnalyticsSummary }) => {
               label="Saldo pendiente"
               value={analyticsCurrencyFormat.format(summary.pendingBalance)}
               helper={analyticsMetricHelp.pendingBalance}
-              status={summary.pendingBalanceStatus === "overpaid" ? "warning" : "default"}
+              status={
+                summary.pendingBalanceStatus === "overpaid"
+                  ? "warning"
+                  : "default"
+              }
             />
             <MetricCard
               label="Personas por reserva"
-              value={summary.averageGroupSize === null ? "Sin reservas" : `${analyticsNumberFormat.format(summary.averageGroupSize)} personas`}
+              value={
+                summary.averageGroupSize === null
+                  ? "Sin reservas"
+                  : `${analyticsNumberFormat.format(summary.averageGroupSize)} personas`
+              }
               helper={analyticsMetricHelp.averageGroupSize}
             />
           </Box>
@@ -251,9 +279,13 @@ const AnalyticsFoundation: React.FC = () => {
   const [selectedDepartureId, setSelectedDepartureId] = useState<string | null>(
     null,
   );
-  const [departureOrder, setDepartureOrder] = useState<"attention" | "chronological">("attention");
+  const [departureOrder, setDepartureOrder] = useState<
+    "attention" | "chronological"
+  >("attention");
   const [pageIndex, setPageIndex] = useState(0);
-  const [pageCursors, setPageCursors] = useState<Array<string | undefined>>([undefined]);
+  const [pageCursors, setPageCursors] = useState<Array<string | undefined>>([
+    undefined,
+  ]);
   useEffect(() => {
     if (!overview) return;
     void fetchSummary();
@@ -372,14 +404,12 @@ const AnalyticsFoundation: React.FC = () => {
       ? parseAnalyticsLocalDate(draftFilters.to)
       : null;
     if ((draftFilters.from && !from) || (draftFilters.to && !to)) {
-      setFilterError("Escribe las fechas con el formato dd/mm/aaaa y verifica que sean válidas.");
+      setFilterError(
+        "Escribe las fechas con el formato dd/mm/aaaa y verifica que sean válidas.",
+      );
       return;
     }
-    if (
-      from &&
-      to &&
-      from > to
-    ) {
+    if (from && to && from > to) {
       setFilterError("La fecha desde no puede ser posterior a la fecha hasta.");
       return;
     }
@@ -820,12 +850,33 @@ const AnalyticsFoundation: React.FC = () => {
           ) : null}
         </Box>
 
-        {selectedDepartureId && (
-          <AnalyticsDepartureDetail
-            departureId={selectedDepartureId}
-            onClose={() => setSelectedDepartureId(null)}
-          />
-        )}
+        <Dialog
+          open={selectedDepartureId !== null}
+          onClose={() => setSelectedDepartureId(null)}
+          maxWidth={false}
+          scroll="paper"
+          aria-labelledby="departure-detail-title"
+          PaperProps={{
+            sx: {
+              width: { xs: "100%", sm: "calc(100% - 32px)" },
+              maxWidth: "1600px",
+              height: { xs: "100%", sm: "calc(100% - 32px)" },
+              maxHeight: { xs: "100%", sm: "calc(100% - 32px)" },
+              m: { xs: 0, sm: 2 },
+              backgroundColor: "rgba(14, 28, 20, 0.98)",
+              backgroundImage: "none",
+            },
+          }}
+        >
+          <DialogContent sx={{ p: 0 }}>
+            {selectedDepartureId && (
+              <AnalyticsDepartureDetail
+                departureId={selectedDepartureId}
+                onClose={() => setSelectedDepartureId(null)}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
 
         {isEmpty ? (
           <Alert severity="info" sx={{ mb: 2 }}>
@@ -850,20 +901,34 @@ const AnalyticsFoundation: React.FC = () => {
             }}
           >
             <Box sx={{ p: 2, pb: 1 }}>
-              <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" spacing={1}>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                justifyContent="space-between"
+                spacing={1}
+              >
                 <Box>
-                  <Typography id="analytics-departures-title" variant="h6">Salidas incluidas</Typography>
+                  <Typography id="analytics-departures-title" variant="h6">
+                    Salidas incluidas
+                  </Typography>
                   <Typography variant="caption" sx={{ opacity: 0.75 }}>
-                    Se muestran {departureItems.length} salidas en esta página. Los indicadores superiores consideran todo el resultado filtrado.
+                    Se muestran {departureItems.length} salidas en esta página.
+                    Los indicadores superiores consideran todo el resultado
+                    filtrado.
                   </Typography>
                 </Box>
                 <FormControl size="small" sx={{ minWidth: 210 }}>
-                  <InputLabel id="departure-order-label">Ordenar salidas</InputLabel>
+                  <InputLabel id="departure-order-label">
+                    Ordenar salidas
+                  </InputLabel>
                   <Select
                     labelId="departure-order-label"
                     label="Ordenar salidas"
                     value={departureOrder}
-                    onChange={(event) => changeDepartureOrder(event.target.value as "attention" | "chronological")}
+                    onChange={(event) =>
+                      changeDepartureOrder(
+                        event.target.value as "attention" | "chronological",
+                      )
+                    }
                   >
                     <MenuItem value="attention">Atención primero</MenuItem>
                     <MenuItem value="chronological">Fecha más próxima</MenuItem>
@@ -876,7 +941,7 @@ const AnalyticsFoundation: React.FC = () => {
                 <Skeleton variant="rounded" height={180} />
               </Box>
             ) : (
-                <TableContainer>
+              <TableContainer>
                 <Table
                   sx={{ minWidth: 860 }}
                   stickyHeader
@@ -922,13 +987,15 @@ const AnalyticsFoundation: React.FC = () => {
                         <TableCell>
                           <Chip
                             size="small"
-                            color={item.attention?.priority === 0
-                              ? "error"
-                              : item.attention && item.attention.priority <= 4
-                                ? "warning"
-                                : item.attention?.priority === 7
-                                  ? "default"
-                                  : "success"}
+                            color={
+                              item.attention?.priority === 0
+                                ? "error"
+                                : item.attention && item.attention.priority <= 4
+                                  ? "warning"
+                                  : item.attention?.priority === 7
+                                    ? "default"
+                                    : "success"
+                            }
                             label={statusLabel(item)}
                           />
                         </TableCell>
@@ -952,18 +1019,29 @@ const AnalyticsFoundation: React.FC = () => {
                 </Table>
               </TableContainer>
             )}
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ p: 2 }}>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              sx={{ p: 2 }}
+            >
               <Button
                 disabled={pageIndex === 0 || departures.loading}
-                onClick={() => goToDeparturePage(pageIndex - 1, pageCursors[pageIndex - 1])}
+                onClick={() =>
+                  goToDeparturePage(pageIndex - 1, pageCursors[pageIndex - 1])
+                }
               >
                 Anterior
               </Button>
               <Typography variant="body2">Página {pageIndex + 1}</Typography>
               <Button
-                disabled={!departures.data?.data.pagination.hasMore || departures.loading}
+                disabled={
+                  !departures.data?.data.pagination.hasMore ||
+                  departures.loading
+                }
                 onClick={() => {
-                  const cursor = departures.data?.data.pagination.nextCursor ?? undefined;
+                  const cursor =
+                    departures.data?.data.pagination.nextCursor ?? undefined;
                   if (!cursor) return;
                   setPageCursors((current) => {
                     const next = [...current];

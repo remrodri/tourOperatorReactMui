@@ -245,10 +245,11 @@ const warningCatalog: Record<
     severity: "info",
   }),
   PARTIAL_BUCKET: () => ({
-    title: "El primer o último periodo está incompleto",
+    title: "Este periodo tiene menos días que los demás",
     description:
-      "Uno de los periodos de la gráfica contiene menos días que los demás y no es directamente comparable.",
-    action: "Compara ese periodo con cautela.",
+      "El primer o último punto de la gráfica reúne menos días que los periodos completos. Los datos son válidos, pero el total puede parecer menor.",
+    action:
+      "Para compararlo mejor, revisa el promedio de turistas por día o cambia la vista a Día.",
     severity: "info",
   }),
   INVALID_BOOKING_DATE: () => ({

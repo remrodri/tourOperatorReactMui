@@ -249,6 +249,31 @@ export interface AnalyticsPredictionData {
   metrics: AnalyticsPredictiveMetrics | null;
   dataOrigin: "simulated";
   departureDataOrigin: string | null;
+  minimumAchievement?: {
+    state: "available" | "minimum-unavailable";
+    probability: number | null;
+    probabilityPercent: number | null;
+    finalMinimum: number | null;
+    threshold: number | null;
+    classification: "likely-to-reach" | "attention-required" | null;
+    classifierVersion: string;
+    metrics: {
+      count: number;
+      positives: number;
+      negatives: number;
+      logLoss: number;
+      brierScore: number;
+      rocAuc: number | null;
+      threshold: number;
+      truePositive: number;
+      trueNegative: number;
+      falsePositive: number;
+      falseNegative: number;
+      precision: number | null;
+      recall: number | null;
+      f1: number | null;
+    } | null;
+  };
 }
 
 export interface AnalyticsPredictiveMeta extends AnalyticsModuleMetadata {
